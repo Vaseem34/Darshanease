@@ -2,6 +2,7 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Message = require('../models/Message');
+const { isOriginAllowed } = require('../utils/corsHelper');
 
 let ioInstance = null;
 
@@ -18,7 +19,7 @@ const initSocket = (httpServer, allowedOrigins) => {
   const io = new Server(httpServer, {
     cors: {
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+        if (isOriginAllowed(origin, allowedOrigins)) {
           return callback(null, true);
         }
         return callback(new Error(`Socket.IO CORS blocked origin: ${origin}`));

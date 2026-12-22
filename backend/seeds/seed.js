@@ -13,9 +13,11 @@ const Feedback = require('../models/Feedback');
 const Message = require('../models/Message');
 const generateBookingId = require('../utils/generateBookingId');
 
-const seedDatabase = async () => {
+const seedDatabase = async ({ skipConnect = false, exitOnFinish = true } = {}) => {
   try {
-    await connectDB();
+    if (!skipConnect) {
+      await connectDB();
+    }
 
     console.log('Clearing existing DarshanEase collections...');
     await Promise.all([
@@ -519,13 +521,22 @@ const seedDatabase = async () => {
     console.log('  Devotees:   devotee@ / meera@ / rohan@ / ananya@ / vikram@ / kabir@ / priya@ / siddharth@darshanease.com (Devotee@123)');
     console.log('-------------------------------------------');
 
-    await mongoose.connection.close();
-    process.exit(0);
+    if (exitOnFinish) {
+      await mongoose.connection.close();
+      process.exit(0);
+    }
   } catch (error) {
     console.error('Database seed failed:', error);
-    await mongoose.connection.close();
-    process.exit(1);
+    if (exitOnFinish) {
+      await mongoose.connection.close();
+      process.exit(1);
+    }
+    throw error;
   }
 };
 
-seedDatabase();
+if (require.main === module) {
+  seedDatabase();
+}
+
+module.exports = seedDatabase;

@@ -18,3 +18,7 @@ dist/
 npm-debug.log*
 .DS_Store
 .data/
+.vercel
+.vercel/
+frontend/.vercel/
+backend/.vercel/

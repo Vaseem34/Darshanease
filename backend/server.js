@@ -6,6 +6,10 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const { initSocket } = require('./config/socket');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
+const { parseAllowedOrigins, isOriginAllowed } = require('./utils/corsHelper');
+const User = require('./models/User');
+const Temple = require('./models/Temple');
+const seedDatabase = require('./seeds/seed');
 
 dotenv.config();
 
@@ -23,15 +27,13 @@ const paymentRoutes = require('./routes/paymentRoutes');
 const app = express();
 const server = http.createServer(app);
 
-// CORS configured for the Vite frontend client
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim().replace(/\/$/, ''));
+// CORS configured for Vite/Vercel frontend clients
+const allowedOrigins = parseAllowedOrigins(process.env.CLIENT_URL);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+      if (isOriginAllowed(origin, allowedOrigins)) {
         return callback(null, true);
       }
       return callback(new Error(`CORS policy blocked origin: ${origin}`));
@@ -82,6 +84,17 @@ const PORT = Number(process.env.PORT) || 5001;
 const startServer = async () => {
   try {
     await connectDB();
+
+    // Auto-seed fresh cloud databases on first boot when empty
+    const [userCount, templeCount] = await Promise.all([
+      User.countDocuments(),
+      Temple.countDocuments(),
+    ]);
+    if (userCount === 0 && templeCount === 0) {
+      console.log('Empty database detected — auto-seeding DarshanEase sample data...');
+      await seedDatabase({ skipConnect: true, exitOnFinish: false });
+    }
+
     server.listen(PORT, () => {
       console.log(`DarshanEase backend + Socket.IO running on http://localhost:${PORT}`);
     });
