@@ -1,0 +1,658 @@
+{
+  "info": {
+    "name": "DarshanEase API Collection",
+    "description": "Complete REST API collection for DarshanEase - Hassle-Free Temple Darshan Booking System (MERN Stack).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001/api", "type": "string" },
+    { "key": "devoteeToken", "value": "", "type": "string" },
+    { "key": "organizerToken", "value": "", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "templeId", "value": "", "type": "string" },
+    { "key": "darshanServiceId", "value": "", "type": "string" },
+    { "key": "bookingId", "value": "", "type": "string" },
+    { "key": "targetUserId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Devotee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan.devotee@example.com\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+91 98765 00011\",\n  \"role\": \"devotee\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register Organizer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Meenakshi Temple Trust\",\n  \"email\": \"trust@example.com\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+91 98765 00022\",\n  \"role\": \"organizer\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Devotee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.collectionVariables.set('devoteeToken', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"devotee@darshanease.com\",\n  \"password\": \"Devotee@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Organizer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.collectionVariables.set('organizerToken', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"organizer@darshanease.com\",\n  \"password\": \"Organizer@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.collectionVariables.set('adminToken', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@darshanease.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{devoteeToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Temples",
+      "item": [
+        {
+          "name": "List Temples (Public + Search)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.temples && res.temples.length > 0) {",
+                  "  pm.collectionVariables.set('templeId', res.temples[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/temples?search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["temples"],
+              "query": [{ "key": "search", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Get Temple Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/temples/{{templeId}}"
+          }
+        },
+        {
+          "name": "Get My Temples (Organizer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "url": "{{baseUrl}}/temples/mine"
+          }
+        },
+        {
+          "name": "Create Temple (Organizer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.temple && res.temple._id) pm.collectionVariables.set('templeId', res.temple._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Sri Jagannath Temple", "type": "text" },
+                { "key": "location", "value": "Puri, Odisha", "type": "text" },
+                { "key": "timings", "value": "05:00 AM - 11:00 PM", "type": "text" },
+                {
+                  "key": "description",
+                  "value": "Sacred Char Dham coastal temple dedicated to Lord Jagannath.",
+                  "type": "text"
+                },
+                { "key": "images", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{baseUrl}}/temples"
+          }
+        },
+        {
+          "name": "Update Temple (Organizer)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Sri Jagannath Temple, Puri", "type": "text" },
+                { "key": "timings", "value": "05:00 AM - 10:30 PM", "type": "text" },
+                { "key": "images", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{baseUrl}}/temples/{{templeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Darshan Services",
+      "item": [
+        {
+          "name": "Get Darshan Services by Temple",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.services && res.services.length > 0) {",
+                  "  pm.collectionVariables.set('darshanServiceId', res.services[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/temples/{{templeId}}/darshan"
+          }
+        },
+        {
+          "name": "Create Darshan Service (Organizer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.service && res.service._id) pm.collectionVariables.set('darshanServiceId', res.service._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{organizerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temple\": \"{{templeId}}\",\n  \"category\": \"VIP\",\n  \"price\": 400,\n  \"description\": \"Priority sanctum darshan with prasad\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/darshan"
+          }
+        },
+        {
+          "name": "Update Darshan Service (Organizer)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{organizerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 450,\n  \"description\": \"Updated priority sanctum entry pass\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/darshan/{{darshanServiceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking (Devotee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.booking && res.booking._id) pm.collectionVariables.set('bookingId', res.booking._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{devoteeToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temple\": \"{{templeId}}\",\n  \"darshanService\": \"{{darshanServiceId}}\",\n  \"devoteeName\": \"Aarav Sharma\",\n  \"phone\": \"+91 98765 43210\",\n  \"email\": \"devotee@darshanease.com\",\n  \"visitDate\": \"2027-01-15\",\n  \"quantity\": 2\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "Get My Bookings (Devotee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.bookings && res.bookings.length > 0) {",
+                  "  pm.collectionVariables.set('bookingId', res.bookings[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{devoteeToken}}" }],
+            "url": "{{baseUrl}}/bookings/my"
+          }
+        },
+        {
+          "name": "Get Single Booking (Devotee)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{devoteeToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Download Booking PDF with QR (Devotee)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{devoteeToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/pdf"
+          }
+        },
+        {
+          "name": "Get Organizer Bookings & Aggregated Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "url": "{{baseUrl}}/bookings/organizer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get Platform Stats (Aggregations)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "List All Devotees",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.devotees && res.devotees.length > 0) {",
+                  "  pm.collectionVariables.set('targetUserId', res.devotees[0]._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/devotees"
+          }
+        },
+        {
+          "name": "List All Organizers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/organizers"
+          }
+        },
+        {
+          "name": "List All Admins",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/admins"
+          }
+        },
+        {
+          "name": "Update User Info",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma Updated\",\n  \"phone\": \"+91 98765 99999\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/{{targetUserId}}"
+          }
+        },
+        {
+          "name": "List All Platform Temples",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/temples"
+          }
+        },
+        {
+          "name": "List All Platform Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/bookings"
+          }
+        },
+        {
+          "name": "Update Booking Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/bookings/{{bookingId}}/status"
+          }
+        },
+        {
+          "name": "Delete Temple (without bookings)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/temples/{{templeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Assistant & Smart Tools",
+      "item": [
+        {
+          "name": "Chat with DarshanSaathi AI (Public / Authenticated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{devoteeToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How much do 2 VIP darshan tickets at Kashi Vishwanath Temple cost including convenience charges?\",\n  \"history\": []\n}"
+            },
+            "url": "{{baseUrl}}/ai/chat"
+          }
+        },
+        {
+          "name": "Generate AI Temple Description (Organizer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{organizerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"temple_description\",\n  \"name\": \"Meenakshi Amman Temple\",\n  \"location\": \"Madurai, Tamil Nadu\",\n  \"timings\": \"05:00 AM - 09:30 PM\"\n}"
+            },
+            "url": "{{baseUrl}}/ai/generate-temple-content"
+          }
+        },
+        {
+          "name": "Generate AI Pilgrim Visit Guide (Public)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templeId\": \"{{templeId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/ai/visit-guide"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Real-Time Chat, Feedback & Utilities",
+      "item": [
+        {
+          "name": "Get Chat Messages by Room",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/messages?room=general&limit=50"
+          }
+        },
+        {
+          "name": "Post Chat Message (REST + Socket Broadcast)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{devoteeToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room\": \"general\",\n  \"text\": \"Namaste everyone from DarshanEase!\"\n}"
+            },
+            "url": "{{baseUrl}}/messages"
+          }
+        },
+        {
+          "name": "Submit Post-Booking Feedback (Devotee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{devoteeToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"queueExperience\": 5,\n  \"comment\": \"Smooth darshan reservation and instant QR pass!\"\n}"
+            },
+            "url": "{{baseUrl}}/feedback"
+          }
+        },
+        {
+          "name": "Get Temple Feedback (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/temples/{{templeId}}/feedback"
+          }
+        },
+        {
+          "name": "Get My Feedbacks (Devotee)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{devoteeToken}}" }],
+            "url": "{{baseUrl}}/feedback/my"
+          }
+        },
+        {
+          "name": "Get Daily Slot Availability (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/temples/{{templeId}}/availability"
+          }
+        },
+        {
+          "name": "Get Google Places Map & Nearby Info (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/temples/{{templeId}}/location-info"
+          }
+        },
+        {
+          "name": "Verify Gate Booking Pass (Organizer/Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{organizerToken}}" }],
+            "url": "{{baseUrl}}/bookings/verify/DE-20261222-SAMPLE"
+          }
+        },
+        {
+          "name": "Cancel Own Booking (Devotee)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{devoteeToken}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel"
+          }
+        },
+        {
+          "name": "Get Daily Auspicious Panchang (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/panchang"
+          }
+        },
+        {
+          "name": "Create Razorpay Payment Order (Devotee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{devoteeToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temple\": \"{{templeId}}\",\n  \"darshanService\": \"{{darshanServiceId}}\",\n  \"quantity\": 2\n}"
+            },
+            "url": "{{baseUrl}}/payments/create-order"
+          }
+        },
+        {
+          "name": "Verify Razorpay Payment & Confirm Booking (Devotee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{devoteeToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temple\": \"{{templeId}}\",\n  \"darshanService\": \"{{darshanServiceId}}\",\n  \"devoteeName\": \"Aarav Sharma\",\n  \"phone\": \"+91 98765 43210\",\n  \"email\": \"devotee@darshanease.com\",\n  \"visitDate\": \"2027-01-15\",\n  \"quantity\": 2,\n  \"razorpayOrderId\": \"order_rzp_demo123\",\n  \"razorpayPaymentId\": \"pay_rzp_demo123\",\n  \"razorpaySignature\": \"sig_sandbox_demo\",\n  \"paymentMethod\": \"Razorpay UPI\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/verify-and-book"
+          }
+        }
+      ]
+    }
+  ]
+}
