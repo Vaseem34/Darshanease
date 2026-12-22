@@ -277,3 +277,24 @@ Base URL: `http://localhost:5001/api`
 
 ## 8. Postman Collection
 Import [DarshanEase.postman_collection.json](file:///Users/mohammadvaseem/Darshanease/postman/DarshanEase.postman_collection.json) into Postman. The login requests include test scripts that automatically populate `devoteeToken`, `organizerToken`, and `adminToken` collection variables.
+
+---
+
+## 9. Public Deployment (Shareable Link for Any Computer)
+
+Included deployment configs: [render.yaml](file:///Users/mohammadvaseem/Darshanease/render.yaml), [frontend/vercel.json](file:///Users/mohammadvaseem/Darshanease/frontend/vercel.json), and [frontend/public/_redirects](file:///Users/mohammadvaseem/Darshanease/frontend/public/_redirects).
+
+1. **MongoDB Atlas** (`https://cloud.mongodb.com`): Create a free `M0` cluster, allow network access (`0.0.0.0/0`), copy `MONGO_URI`, and seed it once from your terminal:
+   ```bash
+   MONGO_URI="mongodb+srv://<user>:<pass>@cluster.mongodb.net/darshanease" node backend/seeds/seed.js
+   ```
+2. **Backend (Node + Express + Socket.IO)** on **Render (`render.com`)**:
+   - New Web Service → connect GitHub repo → Root Directory: `backend` → Build: `npm install` → Start: `node server.js`.
+   - Set env vars: `MONGO_URI`, `JWT_SECRET`, `CONVENIENCE_CHARGE_PERCENT=5`, `CLIENT_URL` (your Vercel/frontend URL), `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `GOOGLE_MAPS_API_KEY` (and optional `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`).
+3. **Frontend (React + Vite)** on **Vercel (`vercel.com`)** or **Render Static Site**:
+   - Root Directory: `frontend` → Build: `npm run build` → Output: `dist`.
+   - Set env vars pointing to your deployed backend URL:
+     - `VITE_API_BASE_URL=https://<your-backend>.onrender.com/api`
+     - `VITE_ASSET_BASE_URL=https://<your-backend>.onrender.com`
+     - `VITE_SOCKET_URL=https://<your-backend>.onrender.com`
+
