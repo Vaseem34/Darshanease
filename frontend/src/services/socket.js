@@ -8,6 +8,7 @@ export const createSocketConnection = () => {
   return io(SOCKET_URL, {
     auth: token ? { token } : {},
     transports: ['websocket', 'polling'],
-    reconnectionAttempts: 5,
+    reconnectionAttempts: 2,
+    timeout: 4000,
   });
 };

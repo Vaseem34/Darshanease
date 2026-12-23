@@ -1,5 +1,6 @@
 const http = require('http');
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -45,8 +46,43 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Static hosting for uploaded temple images
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Static hosting for uploaded and seeded temple images
+const uploadsRootDir = path.join(__dirname, 'uploads');
+const seededTemplesDir = path.join(uploadsRootDir, 'temples');
+if (fs.existsSync(seededTemplesDir)) {
+  // Reference directory contents so serverless bundlers retain seeded temple assets
+  fs.readdirSync(seededTemplesDir);
+}
+app.use('/uploads', express.static(uploadsRootDir));
+app.get('/uploads/temples/:filename', (req, res, next) => {
+  const safeName = path.basename(req.params.filename);
+  const filePath = path.join(seededTemplesDir, safeName);
+  if (fs.existsSync(filePath)) {
+    return res.sendFile(filePath);
+  }
+  return next();
+});
+
+let dbReadyPromise = null;
+const ensureDatabaseReady = async () => {
+  if (!dbReadyPromise) {
+    dbReadyPromise = (async () => {
+      await connectDB();
+      const [userCount, templeCount] = await Promise.all([
+        User.countDocuments(),
+        Temple.countDocuments(),
+      ]);
+      if (userCount === 0 && templeCount === 0) {
+        console.log('Empty database detected — auto-seeding DarshanEase sample data...');
+        await seedDatabase({ skipConnect: true, exitOnFinish: false });
+      }
+    })().catch((error) => {
+      dbReadyPromise = null;
+      throw error;
+    });
+  }
+  return dbReadyPromise;
+};
 
 // Health check & public charge config endpoint
 app.get('/api/health', (_req, res) => {
@@ -58,6 +94,16 @@ app.get('/api/health', (_req, res) => {
     helplineEmail: 'vaseemmohammad2104@gmail.com',
     timestamp: new Date().toISOString(),
   });
+});
+
+// Ensure MongoDB connection and initial seed before handling API routes (serverless + local)
+app.use('/api', async (_req, _res, next) => {
+  try {
+    await ensureDatabaseReady();
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 });
 
 // REST API routes
@@ -83,17 +129,7 @@ const PORT = Number(process.env.PORT) || 5001;
 
 const startServer = async () => {
   try {
-    await connectDB();
-
-    // Auto-seed fresh cloud databases on first boot when empty
-    const [userCount, templeCount] = await Promise.all([
-      User.countDocuments(),
-      Temple.countDocuments(),
-    ]);
-    if (userCount === 0 && templeCount === 0) {
-      console.log('Empty database detected — auto-seeding DarshanEase sample data...');
-      await seedDatabase({ skipConnect: true, exitOnFinish: false });
-    }
+    await ensureDatabaseReady();
 
     server.listen(PORT, () => {
       console.log(`DarshanEase backend + Socket.IO running on http://localhost:${PORT}`);
@@ -108,4 +144,6 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = { app, server };
+app.app = app;
+app.server = server;
+module.exports = app;

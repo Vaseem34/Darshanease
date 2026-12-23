@@ -8,7 +8,11 @@ export const ASSET_BASE_URL =
 
 export const getImageUrl = (imgPath) => {
   if (!imgPath) return '';
-  if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+  if (
+    imgPath.startsWith('http://') ||
+    imgPath.startsWith('https://') ||
+    imgPath.startsWith('data:')
+  ) {
     return imgPath;
   }
   const normalized = imgPath.startsWith('/') ? imgPath : `/${imgPath}`;

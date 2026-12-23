@@ -5,6 +5,7 @@ const Booking = require('../models/Booking');
 const Feedback = require('../models/Feedback');
 const AppError = require('../utils/AppError');
 const { fetchTempleLocationInsights } = require('../utils/mapsClient');
+const { mapUploadedFilesToUrls } = require('../middleware/uploadMiddleware');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -256,9 +257,7 @@ const getTempleById = async (req, res, next) => {
 const createTemple = async (req, res, next) => {
   try {
     const { name, description, location, timings } = req.body;
-    const uploadedImages = Array.isArray(req.files)
-      ? req.files.map((file) => `/uploads/temples/${file.filename}`)
-      : [];
+    const uploadedImages = mapUploadedFilesToUrls(req.files);
 
     const temple = await Temple.create({
       name: name.trim(),
@@ -307,9 +306,7 @@ const updateTemple = async (req, res, next) => {
     if (location !== undefined) temple.location = location.trim();
     if (timings !== undefined) temple.timings = timings.trim();
 
-    const newlyUploaded = Array.isArray(req.files)
-      ? req.files.map((file) => `/uploads/temples/${file.filename}`)
-      : [];
+    const newlyUploaded = mapUploadedFilesToUrls(req.files);
 
     if (existingImages !== undefined) {
       let retained = [];

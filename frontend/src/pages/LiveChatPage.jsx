@@ -46,6 +46,7 @@ const LiveChatPage = () => {
   });
   const [text, setText] = useState('');
   const [connected, setConnected] = useState(false);
+  const [restSyncActive, setRestSyncActive] = useState(false);
   const [onlineCount, setOnlineCount] = useState(1);
   const [roomCount, setRoomCount] = useState(1);
   const [typingUser, setTypingUser] = useState('');
@@ -74,11 +75,17 @@ const LiveChatPage = () => {
 
     socket.on('connect', () => {
       setConnected(true);
+      setRestSyncActive(false);
       socket.emit('join_room', activeRoom);
     });
 
     socket.on('disconnect', () => {
       setConnected(false);
+    });
+
+    socket.on('connect_error', () => {
+      setConnected(false);
+      setRestSyncActive(true);
     });
 
     socket.on('online_count', (payload) => {
@@ -140,6 +147,34 @@ const LiveChatPage = () => {
       mounted = false;
     };
   }, [activeRoom]);
+
+  // Poll REST messages smoothly when Socket.IO WebSocket is unavailable (e.g. serverless host)
+  useEffect(() => {
+    if (connected) return undefined;
+    const pollId = setInterval(async () => {
+      try {
+        const data = await messageService.getMessages(activeRoom, 60);
+        const incoming = data.messages || [];
+        setMessages((prev) => {
+          const existingIds = new Set(prev.map((m) => m._id));
+          const merged = [...prev];
+          let changed = false;
+          for (const msg of incoming) {
+            if (!existingIds.has(msg._id)) {
+              merged.push(msg);
+              changed = true;
+            }
+          }
+          return changed ? merged : prev;
+        });
+        setRestSyncActive(true);
+      } catch {
+        // Silent retry on next poll tick
+      }
+    }, 4000);
+
+    return () => clearInterval(pollId);
+  }, [activeRoom, connected]);
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -225,9 +260,12 @@ const LiveChatPage = () => {
             </p>
           </div>
           <div className="d-flex align-items-center gap-2">
-            <Badge bg={connected ? 'success' : 'secondary'} className="px-3 py-2">
+            <Badge
+              bg={connected ? 'success' : restSyncActive ? 'info' : 'secondary'}
+              className="px-3 py-2"
+            >
               <i className="bi bi-circle-fill me-1" style={{ fontSize: '0.6rem' }} />
-              {connected ? 'Live Socket Connected' : 'Connecting...'}
+              {connected ? 'Live Socket Connected' : restSyncActive ? 'Live REST Sync' : 'Connecting...'}
             </Badge>
             <Badge bg="warning" text="dark" className="px-3 py-2">
               {onlineCount} Online
