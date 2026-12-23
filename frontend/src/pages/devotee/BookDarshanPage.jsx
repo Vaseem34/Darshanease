@@ -369,11 +369,11 @@ const BookDarshanPage = () => {
                   >
                     {submitting ? (
                       <>
-                        <Spinner size="sm" className="me-2" /> Preparing Razorpay Order...
+                        <Spinner size="sm" className="me-2" /> Preparing Checkout Order...
                       </>
                     ) : (
                       <>
-                        Proceed to Pay via Razorpay <i className="bi bi-shield-lock ms-1" />
+                        Proceed to Pay via Google Pay / Razorpay <i className="bi bi-shield-lock ms-1" />
                       </>
                     )}
                   </Button>
